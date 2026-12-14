@@ -918,6 +918,16 @@ html[data-marca="porthos"]{
   white-space:nowrap;
 }
 .paquete .btn{width:100%;margin-top:.9rem}
+/* estado del taller: lo llena el bloque «ESTADO DEL TALLER» del script */
+.t-estado{display:inline-flex;align-items:center;gap:.45em;font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;font-weight:600;text-align:right;line-height:1.3}
+.t-estado::before{content:"";width:.6em;height:.6em;border-radius:50%;background:currentColor;flex:none}
+.m-uinky .t-estado.listo{color:#2c7a4b}
+.m-uinky .t-estado.espera{color:#9a5a12}
+.m-porthos .t-estado.listo{color:#8fd6ad}
+.m-porthos .t-estado.espera{color:#e9b86f}
+.pq-taller{margin:.55rem 0 0;font-size:.78rem;line-height:1.4;color:var(--pq-suave)}
+.pq-taller b{color:var(--pq-texto);font-weight:600}
+.ar-taller{display:block;margin-top:.15rem;font-size:.72rem;color:var(--pq-suave)}
 @media(max-width:620px){
   .pq-rejilla{gap:1.2rem}
   .paquete h3{font-size:1.18rem}
@@ -2055,6 +2065,8 @@ document.querySelectorAll("[data-catalogo]").forEach(el => {
        foto   : ruta de una imagen ("fotos/pino.jpg") o un data:image/...
        color  : color de la barra mientras no haya foto.
        estado : "disponible" | "proximo"
+       taller : código del jabón en la app del taller; con él la página
+                muestra si está listo o curando (ver ESTADO DEL TALLER).
    ======================================================================= */
 function pinta(destino, jabones, marca){
   const caja = document.getElementById(destino);
@@ -2094,7 +2106,7 @@ function pinta(destino, jabones, marca){
          </button>`
       : `<div class="figura">${visual}${chip}</div>`;
     return `
-    <article class="jabon"${j.destacado ? ' style="order:-1"' : ""}>
+    <article class="jabon" data-k="${clave === "uinky" ? "u" : "p"}${n}"${j.destacado ? ' style="order:-1"' : ""}>
       ${figura}
       ${j.gramos ? `<p class="gramos">${esc(j.gramos)}</p>` : ``}
       <h3>${esc(j.nombre)}</h3>
@@ -2112,7 +2124,7 @@ function usd(v){ const n = Math.round(Number(v) * 100) / 100; return Number.isIn
 
 const JABONES_UINKY = [
   {
-    nombre:"Jabón de Cúrcuma", gramos:"130 g", precio:15,
+    nombre:"Jabón de Cúrcuma", taller:"CNV", gramos:"130 g", precio:15,
     desc:"Cúrcuma, naranja y vainilla. Cítrico y cálido, con las motitas de la raíz a la vista.",
     color:"#C8A03C", veta:"#E7CE8E", estado:"disponible", etiqueta:"El de la casa",
     historia:[
@@ -2124,7 +2136,7 @@ const JABONES_UINKY = [
     ]
   },
   {
-    nombre:"Jabón Vasija de Barro", gramos:"130 g", precio:15,
+    nombre:"Jabón Vasija de Barro", taller:"CV", gramos:"130 g", precio:15,
     desc:"Vainilla, coco y café. Dulce y tostado, con café molido en la masa y vasijitas de barro en miniatura sobre la barra.",
     color:"#7A5238", veta:"#A8794F", estado:"disponible", etiqueta:"",
     historia:[
@@ -2136,7 +2148,7 @@ const JABONES_UINKY = [
     ]
   },
   {
-    nombre:"Jabón de Arroz", gramos:"85 g", precio:8,
+    nombre:"Jabón de Arroz", taller:"CVA", gramos:"85 g", precio:8,
     desc:"Vainilla, coco y café con harina de arroz. Barra pequeña para el lavamanos, con la textura de la harina de arroz.",
     color:"#D9C9AC", veta:"#C0AC8A", estado:"disponible", etiqueta:"",
     historia:[
@@ -2146,7 +2158,7 @@ const JABONES_UINKY = [
     ]
   },
   {
-    nombre:"Jabón de Mango", gramos:"85 g", precio:8,
+    nombre:"Jabón de Mango", taller:"MNM", gramos:"85 g", precio:8,
     desc:"Mango, naranja y mandarina. Moldeado en flor, el más frutal de ÜINKY.",
     color:"#DE7420", veta:"#F5B171", estado:"disponible", etiqueta:"",
     historia:[
@@ -2157,7 +2169,7 @@ const JABONES_UINKY = [
     ]
   },
   {
-    nombre:"Jabón Biscuit de Noël", gramos:"250 g", precio:22.5,
+    nombre:"Jabón Biscuit de Noël", taller:"BDN", gramos:"250 g", precio:22.5,
     desc:"Aroma a galletas, con aceites de oliva, coco y almendra. Parece un postre, pero es un jabón: un regalo de Navidad.",
     color:"#F1DDB0", veta:"#E9A23B", estado:"disponible", etiqueta:"Edición de Navidad", destacado:true,
     historia:[
@@ -2172,7 +2184,7 @@ const JABONES_UINKY = [
 
 const JABONES_PORTHOS = [
   {
-    nombre:"Jabón de Bambú", gramos:"130 g", precio:15,
+    nombre:"Jabón de Bambú", taller:"BAM", gramos:"130 g", precio:15,
     desc:"Extracto de bambú y carbón activado. Verde con vetas de humo y el escudo marcado a mano.",
     color:"#3EA398", veta:"#14312F", estado:"disponible", etiqueta:"El de la casa",
     historia:[
@@ -2184,7 +2196,7 @@ const JABONES_PORTHOS = [
     ]
   },
   {
-    nombre:"Jabón de Pino", gramos:"130 g", precio:15,
+    nombre:"Jabón de Pino", taller:"PIN", gramos:"130 g", precio:15,
     desc:"Bosque húmedo y resina, con aceite esencial de pino. Más seco y más firme en la jabonera.",
     color:"#2F4A3C", veta:"#8CA98F", estado:"disponible", etiqueta:"",
     historia:[
@@ -2315,7 +2327,7 @@ function pintaPaquetes(destino, marca){
     const rotuloMarca = p.marca === "casa" ? "Una casa, dos marcas" : rotulo[p.marca];
 
     return `
-    <article class="paquete${p.marca === "casa" ? " casa" : ""}">
+    <article class="paquete${p.marca === "casa" ? " casa" : ""}" data-lleva="${p.lleva.map(r => (r.m === "uinky" ? "u" : "p") + r.i).join(",")}">
       <div class="pq-fotos">${fotos}</div>
       <div class="pq-cuerpo">
         <p class="pq-marca">${rotuloMarca}${p.etiqueta ? " · " + esc(p.etiqueta) : ""}</p>
@@ -2336,6 +2348,112 @@ function pintaPaquetes(destino, marca){
 
 pintaPaquetes("u-paq-rejilla", "uinky");
 pintaPaquetes("p-paq-rejilla", "porthos");
+
+
+/* =======================================================================
+   ESTADO DEL TALLER — qué jabón está listo y cuál está curando, leído del
+   taller (solo el estado y la fecha en que sale; nunca cantidades).
+   Un jabón que está curando igual se pide: se reserva y sale cuando
+   termina de curar. Si la lectura falla, la página queda como siempre.
+   Textos en español y, si el navegador está en inglés, en inglés.
+   ======================================================================= */
+const TALLER = (() => {
+  const FUENTE = "https://jlyrymgbykhpktabvlkl.supabase.co/rest/v1/rpc/taller_disponibilidad";
+  const LLAVE = "sb_publishable_ap5wyI1Q4-_IO8fXJ3xBJA_RzGp89dV";
+  const EN = /^en\b/i.test(navigator.language || "");
+  const MES = EN ? ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
+                 : ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+  const T = EN
+    ? { listo:"Ready to ship", cura:f => `Curing · ready ${f}`, encargo:"Made to order · 4–5 weeks", reservar:"Pre-order this soap",
+        reservarPq:"Pre-order this bundle", pq:f => `Ships complete on <b>${f}</b>. You can pre-order it now.`, pqEncargo:"Made to order: <b>4–5 weeks</b>. You can pre-order it now." }
+    : { listo:"Listo para entrega", cura:f => `Curando · sale el ${f}`, encargo:"Por encargo · 4 a 5 semanas", reservar:"Reservar este jabón",
+        reservarPq:"Reservar este paquete", pq:f => `Sale completo el <b>${f}</b>. Ya lo puedes reservar.`, pqEncargo:"Se hace por encargo: <b>4 a 5 semanas</b>. Ya lo puedes reservar." };
+  const norma = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
+  const fecha = iso => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+    const mes = m && MES[Number(m[2]) - 1];
+    return mes ? (EN ? `${mes} ${Number(m[3])}` : `${Number(m[3])} ${mes}`) : "";
+  };
+  let porCodigo = null, porNombre = null;      /* null = todavía sin datos */
+  const CAJAS = {u:JABONES_UINKY, p:JABONES_PORTHOS};
+  const jabon = k => (CAJAS[k[0]] || [])[Number(k.slice(1))];
+
+  /* de(j) → null (sin dato) | {clase, texto, espera, desde, f} */
+  function de(j){
+    if (!j || !porCodigo || j.estado === "proximo") return null;
+    const t = porCodigo[j.taller] || porNombre[norma(j.nombre)];
+    if (!t) return null;
+    if (t.estado === "listo") return {clase:"listo", texto:T.listo, espera:false};
+    const f = t.estado === "curando" ? fecha(t.desde) : "";
+    return f ? {clase:"espera", texto:T.cura(f), espera:true, desde:t.desde, f}
+             : {clase:"espera", texto:T.encargo, espera:true, desde:null, f:""};
+  }
+  /* para ARMA TU CAJA: una nota bajo el jabón que no está listo */
+  const nota = j => { const e = de(j); return e && e.espera ? `<span class="ar-taller">${esc(e.texto)}</span>` : ""; };
+  /* para el mensaje de la caja: una línea por jabón que va reservado */
+  const reservas = js => js.map(j => { const e = de(j); return e && e.espera ? `Reserva: ${j.nombre} (${e.texto.toLowerCase()}).` : ""; }).filter(Boolean);
+  const sufijo = e => EN
+    ? (e.f ? ` I know it's curing and ready ${e.f}.` : ` I know it's made to order (4–5 weeks).`)
+    : (e.f ? ` Lo reservo: sé que está curando y sale el ${e.f}.` : ` Lo reservo: sé que se hace por encargo (4 a 5 semanas).`);
+
+  function aplica(){
+    /* tarjetas de cada jabón */
+    document.querySelectorAll("article.jabon[data-k]").forEach(art => {
+      const j = jabon(art.dataset.k), e = de(j);
+      if (!e) return;
+      const fila = art.querySelector(".fila");
+      if (fila) {
+        let s = fila.querySelector(".t-estado");
+        if (!s) { s = document.createElement("span"); fila.appendChild(s); }
+        s.className = "t-estado " + e.clase;
+        s.textContent = e.texto;
+      }
+      const a = art.querySelector("a.btn");
+      if (a && e.espera && j.precio != null) {
+        const marca = art.dataset.k[0] === "u" ? "ÜINKY" : "PORTHOS";
+        a.href = wa((EN ? `Hi ${marca}, I'd like to pre-order the ${j.nombre} (${j.gramos}) — $${usd(j.precio)}.`
+                        : `Hola ${marca}, quiero pedir el ${j.nombre} (${j.gramos}) — $${usd(j.precio)}.`) + sufijo(e));
+        a.innerHTML = ICONO_WA + T.reservar;
+      }
+    });
+    /* paquetes: salen completos cuando sale el jabón que más demora */
+    document.querySelectorAll("article.paquete[data-lleva]").forEach(art => {
+      const es = art.dataset.lleva.split(",").map(k => de(jabon(k))).filter(e => e && e.espera);
+      if (!es.length) return;
+      const sinFecha = es.some(e => !e.desde);
+      const ultimo = es.filter(e => e.desde).sort((a, b) => a.desde < b.desde ? 1 : -1)[0];
+      const precio = art.querySelector(".pq-precio"), a = art.querySelector("a.btn");
+      if (!precio || art.querySelector(".pq-taller")) return;
+      const p = document.createElement("p");
+      p.className = "pq-taller";
+      p.innerHTML = sinFecha || !ultimo ? T.pqEncargo : T.pq(esc(ultimo.f));
+      precio.insertAdjacentElement("afterend", p);
+      if (a) {
+        try {
+          const texto = new URL(a.href).searchParams.get("text") || "";
+          if (!/quiero el paquete/.test(texto)) return;
+          a.href = wa(texto + (sinFecha || !ultimo
+            ? (EN ? " I know it's made to order (4–5 weeks)." : " Lo reservo: sé que se hace por encargo (4 a 5 semanas).")
+            : (EN ? ` I know it ships complete on ${ultimo.f}.` : ` Lo reservo: sé que sale completo el ${ultimo.f}.`)));
+          a.innerHTML = ICONO_WA + T.reservarPq;
+        } catch (err) { /* el enlace queda como estaba */ }
+      }
+    });
+    document.dispatchEvent(new Event("taller:listo"));
+  }
+
+  function carga(filas){
+    if (!Array.isArray(filas) || !filas.length) return;
+    porCodigo = {}; porNombre = {};
+    filas.forEach(f => { if (f && f.estado) { if (f.codigo) porCodigo[f.codigo] = f; if (f.nombre) porNombre[norma(f.nombre)] = f; } });
+    aplica();
+  }
+  try {
+    fetch(FUENTE, { method:"POST", headers:{ apikey:LLAVE, "Content-Type":"application/json" }, body:"{}" })
+      .then(r => r.ok ? r.json() : null).then(carga).catch(() => {});
+  } catch (e) { /* sin red: la página queda como siempre */ }
+  return { de, nota, reservas, carga };
+})();
 
 
 /* =======================================================================
@@ -2397,6 +2515,7 @@ const ARMA = (() => {
     c.descuentos.filter(d => !d.t.startsWith("Regalo")).forEach(d => lineas.push(`Promo ${d.t}: −$${usd(d.v)}`));
     if (c.regalos) lineas.push(`Promo: por cada ${PROMO.cada} de ${PROMO.paga}, uno de ${PROMO.regalo} de regalo.`);
     lineas.push(`Total: $${usd(c.total)}`);
+    TALLER.reservas(c.filas.map(f => f.j)).forEach(r => lineas.push(r));
     return lineas.join("\n");
   }
 
@@ -2439,7 +2558,7 @@ const ARMA = (() => {
           ${foto}
           <div><p class="ar-nombre">${esc(j.nombre)}</p>
             <p class="ar-meta">${esc(j.gramos)} · $${usd(j.precio)}${j.k === CURCUMA.clave ? ` · <b>2 por $${CURCUMA.par}</b>` : ""}</p>
-            ${g ? `<span class="ar-regalo">${g === n ? "De regalo" : g + " de regalo"}</span>` : ""}</div>
+            ${g ? `<span class="ar-regalo">${g === n ? "De regalo" : g + " de regalo"}</span>` : ""}${TALLER.nota(j)}</div>
           <div class="ar-paso" role="group" aria-label="Cantidad de ${esc(j.nombre)}">
             <button type="button" data-ar-menos="${j.k}" aria-label="Quitar uno" ${n ? "" : "disabled"}>−</button>
             <span aria-live="polite">${n}</span>
@@ -2480,6 +2599,7 @@ const ARMA = (() => {
     guarda(); todo();
   });
   todo();
+  document.addEventListener("taller:listo", todo);
   return { calcula, mensaje, caja: () => caja };
 })();
 
