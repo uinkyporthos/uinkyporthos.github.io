@@ -2735,5 +2735,16 @@
     ],
     "caption": "",
     "aprobado": true
+  },
+  {
+    "id": "uinky_generico_reel",
+    "tipo": "reel",
+    "fecha": "2026-12-18T19:30:00-05:00",
+    "archivos": [
+      "uinky_generico_reel.mp4"
+    ],
+    "caption": "Savon de Marseille 🇫🇷\nJabón de Marsella, hecho a mano en Quito. De frutas y flores.\nPedidos por WhatsApp, link en el perfil.\n\n#uinky #jabonartesanal #hechoamano #quito #formulefrancaise",
+    "aprobado": true,
+    "portada_ms": 500
   }
 ]
