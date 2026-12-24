@@ -487,6 +487,14 @@ function leerPedido(texto) {
     (p.palabras || []).map(norm).filter(Boolean).sort((a, b) => b.length - a.length).forEach((k) => { t = t.split(k).join(` §${i}§ `); });
   });
   t = t.replace(/(§(\d+)§)(\s*§\2§)+/g, "$1");
+  // Un nombre con comas o «y» ("Nevado de Vainilla, Naranja y Cúrcuma") se cambia por su primera palabra clave antes de
+  // partir el texto: si se parte, la cantidad queda en un pedazo y el jabón en otro, y se cuentan mal las barras.
+  d.modelos.forEach((m) => {
+    const partes = norm(m.nombre).split(/\s*,\s*|\s+y\s+|\s*\+\s*/), clave = norm((m.palabras || [])[0]);
+    if (partes.length < 2 || !clave) return;
+    partes[0] = partes[0].split(/\s+de\s+/).pop();
+    t = t.replace(new RegExp("\\b" + partes.map(reEsc).join("\\s*(?:[,+/&]|\\by\\b|\\s)\\s*(?:y\\s+)?") + "\\b", "g"), clave);
+  });
   const P = {}, M = {}, hallados = [];
   const sumar = (o, id, n) => (o[id] = (o[id] || 0) + n);
   for (const seg of t.split(/[,;\n+\/|]|\s+y\s+|\s+e\s+|\s+mas\s+|\s+con\s+/)) {
